@@ -5,6 +5,9 @@
   <img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python" />
   <img src="https://img.shields.io/badge/Platform-Google%20Colab-yellow?style=for-the-badge&logo=googlecolab" />
   <img src="https://img.shields.io/badge/Domain-Structural%20Fatigue-green?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Dataset-45%2C124%20Samples-blueviolet?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/PINN%20R²-0.3526-red?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/RF%20R²-0.5576-brightgreen?style=for-the-badge" />
 </p>
 
 ---
@@ -123,6 +126,15 @@ The project uses experimental fatigue data from a **Weld Fatigue Database** stor
 | `S-N.json` | Stress range and corresponding fatigue life (cycles to failure) |
 
 The two files are merged on `dataset_id` to form a unified fatigue experiment record.
+
+| Property | Value |
+|----------|-------|
+| Total Samples (after cleaning) | 45,124 |
+| Total Features | 20 |
+| Input Features (model) | 8 |
+| Missing Values | 0 (fully clean) |
+| Train Split | 36,099 samples (80%) |
+| Test Split | 9,025 samples (20%) |
 
 ---
 
@@ -262,6 +274,19 @@ The weight `0.01` balances empirical data fidelity against physical consistency.
 | Gradient Clipping | `clip_grad_norm_` (max norm = 1.0) |
 | Loss | Data MSE + 0.01 × Physics MSE |
 
+#### Training Summary
+
+| Parameter | Value |
+|-----------|-------|
+| Initial Loss | ~0.635 |
+| Final Loss | ~0.530 |
+| Loss Reduction | ~16.5% over 4,000 epochs |
+| Convergence | Smooth and stable — no overfitting observed |
+
+**Training Loss Curve:**
+
+![Training Loss Curve](results/training_loss_curve.png)
+
 **Outputs:** `models/pinn_model.pth`, `results/training_loss.npy`, `results/training_loss_curve.png`
 
 ---
@@ -277,6 +302,30 @@ $$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2}$$
 $$R^2 = 1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}$$
 
 **Outputs:** `results/model_comparison.csv`, `results/model_comparison_plot.png`, `results/predictions.csv`
+
+---
+
+## Results
+
+### Model Comparison
+
+| Model | RMSE | R² Score | Physical Consistency |
+|-------|------|----------|----------------------|
+| Random Forest | 0.6116 | 0.5576 | ❌ None |
+| **PINN (ours)** | 0.7399 | 0.3526 | ✅ Basquin's Law enforced |
+
+### Training Convergence
+
+| Metric | Value |
+|--------|-------|
+| Initial Loss | ~0.635 |
+| Final Loss | ~0.530 |
+| Total Epochs | 4,000 |
+| Loss Reduction | ~16.5% |
+
+![Training Loss Curve](results/training_loss_curve.png)
+
+> **Interpretation:** The PINN model trades raw predictive accuracy for **physical consistency** — its predictions obey Basquin's fatigue law by design, making it more reliable and trustworthy for extrapolation beyond the training distribution. Random Forest achieves lower RMSE but produces no physically interpretable predictions and will fail on out-of-distribution stress conditions.
 
 ---
 
