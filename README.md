@@ -388,45 +388,6 @@ Execute notebooks in order:
 05_model_comparison.ipynb
 ```
 
----
-
-## Loading the Trained Model
-
-```python
-import torch
-import joblib
-
-# Define model class (same architecture as training)
-class PINN(torch.nn.Module):
-    def __init__(self, input_dim):
-        super(PINN, self).__init__()
-        self.network = torch.nn.Sequential(
-            torch.nn.Linear(input_dim, 128), torch.nn.Tanh(),
-            torch.nn.Linear(128, 128),       torch.nn.Tanh(),
-            torch.nn.Linear(128, 64),        torch.nn.Tanh(),
-            torch.nn.Linear(64, 1)
-        )
-    def forward(self, x):
-        return self.network(x)
-
-# Load scaler and model
-scaler = joblib.load("data/processed/scaler.pkl")
-model  = PINN(input_dim=8)
-model.load_state_dict(torch.load("models/pinn_model.pth"))
-model.eval()
-
-# Predict
-import torch
-X_new_scaled = scaler.transform(X_new)
-X_tensor     = torch.tensor(X_new_scaled, dtype=torch.float32)
-
-with torch.no_grad():
-    log_life_pred = model(X_tensor)
-    fatigue_life  = 10 ** log_life_pred.numpy()
-```
-
----
-
 ## Technologies Used
 
 | Category | Tools |
